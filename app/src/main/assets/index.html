@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flappy TikTok Live</title>
+<style>
+body {
+  margin: 0;
+  background: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+canvas {
+  width: 100%;
+  max-width: 400px;
+  background: skyblue;
+  display: block;
+  margin: auto;
+  touch-action: manipulation;
+}
+button {
+  padding: 12px;
+  margin: 5px;
+  border: 0;
+  border-radius: 8px;
+  font-weight: bold;
+}
+</style>
+</head>
+<body>
+
+<h2>🐦 Flappy TikTok Live</h2>
+<p>Skor: <span id="score">0</span></p>
+
+<canvas id="game" width="360" height="500"></canvas>
+
+<button onclick="start()">Mulai Game</button>
+<button onclick="gift()">Simulasi Gift Mawar 🌹</button>
+<p id="status">Pencet Mulai Game</p>
+
+<script>
+const c = document.getElementById("game");
+const ctx = c.getContext("2d");
+
+let bird, pipes, score, running, frame;
+
+function start() {
+  bird = {x:80, y:200, v:0};
+  pipes = [];
+  score = 0;
+  frame = 0;
+  running = true;
+  document.getElementById("score").textContent = 0;
+  document.getElementById("status").textContent = "Game berjalan!";
+}
+
+function flap() {
+  if (!running) return;
+  bird.v = -6;
+}
+
+function gift() {
+  if (!running) return;
+  bird.v = -9;
+  document.getElementById("status").textContent =
+    "🌹 Gift mawar simulasi diterima!";
+}
+
+c.addEventListener("pointerdown", flap);
+
+function draw() {
+  ctx.clearRect(0, 0, 360, 500);
+
+  ctx.fillStyle = "#70c5ce";
+  ctx.fillRect(0, 0, 360, 500);
+
+  if (running) {
+    frame++;
+    bird.v += 0.35;
+    bird.y += bird.v;
+
+    if (frame % 100 === 0) {
+      let gap = 150;
+      let top = 50 + Math.random() * 200;
+      pipes.push({x:360, top, bottom:top+gap, passed:false});
+    }
+
+    pipes.forEach(p => {
+      p.x -= 2;
+
+      ctx.fillStyle = "#2ecc71";
+      ctx.fillRect(p.x, 0, 45, p.top);
+      ctx.fillRect(p.x, p.bottom, 45, 500-p.bottom);
+
+      if (!p.passed && p.x+45 < bird.x) {
+        p.passed = true;
+        score++;
+        document.getElementById("score").textContent = score;
+      }
+
+      if (
+        bird.x+15 > p.x &&
+        bird.x-15 < p.x+45 &&
+        (bird.y-12 < p.top || bird.y+12 > p.bottom)
+      ) running = false;
+    });
+
+    pipes = pipes.filter(p => p.x > -50);
+
+    if (bird.y > 500 || bird.y < 0) running = false;
+  }
+
+  ctx.fillStyle = "#ffeb3b";
+  ctx.beginPath();
+  ctx.arc(bird.x, bird.y, 15, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = "black";
+  ctx.fillText("Tap layar kanggo mabur", 100, 30);
+
+  if (!running) {
+    ctx.fillStyle = "white";
+    ctx.font = "24px Arial";
+    ctx.fillText("Game rampung", 100, 250);
+  }
+
+  requestAnimationFrame(draw);
+}
+
+start();
+draw();
+</script>
+</body>
+</html>
