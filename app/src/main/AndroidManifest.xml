@@ -10,7 +10,7 @@
         android:usesCleartextTraffic="true">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.flappytiktok.live.MainActivity"
             android:exported="true">
 
             <intent-filter>
